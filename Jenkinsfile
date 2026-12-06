@@ -14,22 +14,20 @@ pipeline{
         }
 
         stage('Install Dependencies') {
-            steps {
-                sh ''' 
+             steps {
+                     sh '''
                  python3 -m venv venv
-                 . venv/bin/activate
-                 pip install -r requirements.txt
-                '''
-            }
+                 venv/bin/pip install -r app/requirements.txt
+                 '''
+                }
         }
 
         stage('Run Tests') {
-            steps {
-                sh ''' 
-                 . venv/bin/activate
-                 python -c "from app import app; client = app.test_client(); response = client.get('/health'); assert response.status_code == 200"
-                '''
-            }
+             steps {
+                sh '''
+            PYTHONPATH=app venv/bin/python -c "from app import app; client = app.test_client(); response = client.get('/health'); assert response.status_code == 200"
+             '''
+             }
         }
 
         stage('Build Docker Image') {

@@ -61,7 +61,9 @@ pipeline{
                 echo 'CI/CD Pipeline completed successfully!'
             }
             failure {
-                echo 'Pipeline failed. Please check the console output.'
+                echo 'CI/CD Pipeline failed. Please check the console output.'
+            }
         }
-    }
+
+    }  
 }

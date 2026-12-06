@@ -55,8 +55,9 @@ pipeline{
                 }
             }
         }
+}
 
-        post {
+post {
             success {
                 echo 'CI/CD Pipeline completed successfully!'
             }
@@ -66,4 +67,3 @@ pipeline{
         }
 
     }  
-}

@@ -1,0 +1,8 @@
+venv/
+**/venv/
+.git/
+.gitignore
+__pychache__/
+*.pyc
+.env
+screenshots/

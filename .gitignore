@@ -2,10 +2,6 @@
 venv/
 app/venv/
 
-# Python cache
-__pycache__/
-*.pyc
-
 #Environment variables and secrets
 .env
 
@@ -14,3 +10,22 @@ __pycache__/
 
 #System files
 .DS_Store
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Secrets and SSH keys
+.env
+*.pem
+terraform/terraform.tfvars
+
+# Terraform generated files and state
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/crash.log
+
+# Local files
+.vscode/

@@ -2,8 +2,8 @@ pipeline{
     agent any
 
     environment {
-        IMAGE_NAME = "himanshumokashi/jenkins-cicd"
-        IMAGE_TAG = "1.0"
+        IMAGE_NAME = 'himanshumokashi/flask-cicd-app'
+        IMAGE_TAG = "${BUILD_NUMBER}"
     }
 
     stages {

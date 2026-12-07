@@ -1,8 +1,9 @@
-pipeline{
+
+pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'himanshumokashi/flask-cicd-app'
+        DOCKER_IMAGE = 'himanshumokashi/flask-cicd-app'
         IMAGE_TAG = "${BUILD_NUMBER}"
     }
 
@@ -14,26 +15,28 @@ pipeline{
         }
 
         stage('Install Dependencies') {
-             steps {
-                     sh '''
-                 python3 -m venv venv
-                 venv/bin/pip install -r app/requirements.txt
-                 '''
-                }
+            steps {
+                sh '''
+                    python3 -m venv venv
+                    . venv/bin/activate
+                    pip install -r app/requirements.txt
+                '''
+            }
         }
 
-        stage('Run Tests') {
-             steps {
+        stage('Test') {
+            steps {
                 sh '''
-            PYTHONPATH=app venv/bin/python -c "from app import app; client = app.test_client(); response = client.get('/health'); assert response.status_code == 200"
-             '''
-             }
+                    . venv/bin/activate
+                    python -c "from app import app; assert app.test_client().get('/health').status_code == 200"
+                '''
+            }
         }
 
         stage('Build Docker Image') {
             steps {
                 sh '''
-                 docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    docker build -t ${DOCKER_IMAGE}:${IMAGE_TAG} .
                 '''
             }
         }
@@ -41,27 +44,52 @@ pipeline{
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-cred', 
-                    usernameVariable: 'DOCKER_USER', 
-                    passwordVariable: 'DOCKER_TOKEN')]) {
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_TOKEN'
+                )]) {
                     sh '''
-                     echo "$DOCKER_TOKEN" | docker login -u "$DOCKER_USER" --password-stdin
-                     docker push ${IMAGE_NAME}:${IMAGE_TAG}
-
-                     docker logout
+                        echo "$DOCKER_TOKEN" | docker login \
+                            -u "$DOCKER_USER" --password-stdin
+                        docker push ${DOCKER_IMAGE}:${IMAGE_TAG}
+                        docker logout
                     '''
                 }
             }
         }
-}
 
-post {
-            success {
-                echo 'CI/CD Pipeline completed successfully!'
-            }
-            failure {
-                echo 'CI/CD Pipeline failed. Please check the console output.'
+        stage('Deploy to EC2 using Ansible') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'ec2-ssh-key-v3',
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    )
+                ]) {
+                    sh '''
+                        chmod 600 "$SSH_KEY"
+
+                        cd ansible
+
+                        ansible-playbook \
+                            -i inventory.ini \
+                            playbook.yml \
+                            --private-key "$SSH_KEY" \
+                            -e "image_name=${DOCKER_IMAGE}:${IMAGE_TAG}" \
+                            -e "ansible_user=${SSH_USER}"
+                    '''
+                }
             }
         }
+    }
 
-    }  
+    post {
+        success {
+            echo 'Build and EC2 deployment completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check Console Output.'
+        }
+    }
+}

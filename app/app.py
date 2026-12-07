@@ -17,7 +17,7 @@ def health():
     return jsonify({
         "status": "healthy",
         "application": "Devops CI/CD Demo",
-        "version": "1.0"
+        "version": "2.0"
     })
 
 if __name__ == '__main__':

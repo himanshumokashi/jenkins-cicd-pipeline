@@ -28,7 +28,7 @@ pipeline {
             steps {
                 sh '''
                     . venv/bin/activate
-                    python -c "from app import app; assert app.test_client().get('/health').status_code == 200"
+                    python -c "from app.app import app; assert app.test_client().get('/health').status_code == 200"
                 '''
             }
         }

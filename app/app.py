@@ -8,7 +8,7 @@ def home():
     <h1>Welcome to Devops CI/CD Project!
     <h2>Application Status: Running</h2>
     <p>Deploy using Jenkins CI/CD Pipeline</p>
-    <p>Version: 1.0</p>
+    <p>Version: 2.0</p>
     """
 
 

@@ -8,7 +8,7 @@ def home():
     <h1>Welcome to Devops CI/CD Project!
     <h2>Application Status: Running</h2>
     <p>Deploy using Jenkins CI/CD Pipeline</p>
-    <p>Version: 2.0</p>
+    <p>Version: 3.0</p>
     """
 
 
@@ -17,7 +17,7 @@ def health():
     return jsonify({
         "status": "healthy",
         "application": "Devops CI/CD Demo",
-        "version": "2.0"
+        "version": "3.0"
     })
 
 if __name__ == '__main__':

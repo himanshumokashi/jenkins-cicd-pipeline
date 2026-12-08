@@ -58,30 +58,40 @@ pipeline {
             }
         }
 
-        stage('Deploy to EC2 using Ansible') {
-            steps {
-                withCredentials([
-                    sshUserPrivateKey(
-                        credentialsId: 'ec2-ssh-key-v3',
-                        keyFileVariable: 'SSH_KEY',
-                        usernameVariable: 'SSH_USER'
-                    )
-                ]) {
-                    sh '''
-                        chmod 600 "$SSH_KEY"
+        
+stage('Deploy to EC2 using Ansible') {
+    steps {
+        withCredentials([
+            sshUserPrivateKey(
+                credentialsId: 'ec2-ssh-key-v3',
+                keyFileVariable: 'SSH_KEY',
+                usernameVariable: 'SSH_USER'
+            )
+        ]) {
+            sh '''
+                set -e
 
-                        cd ansible
+                chmod 600 "$SSH_KEY"
 
-                        ansible-playbook \
-                            -i inventory.ini \
-                            playbook.yml \
-                            --private-key "$SSH_KEY" \
-                            -e "image_name=${DOCKER_IMAGE}:${IMAGE_TAG}" \
-                            -e "ansible_user=${SSH_USER}"
-                    '''
-                }
-            }
+                cd ansible
+
+                echo "Checking Ansible inventory..."
+
+                ansible-inventory -i inventory.ini --list | python3 -c "import json,sys; data=json.load(sys.stdin); hosts=data.get('webservers',{}).get('hosts',[]); assert hosts, 'No hosts found in webservers inventory'"
+
+                echo "Inventory validation successful!"
+
+                ansible-playbook \
+                    -i inventory.ini \
+                    playbook.yml \
+                    --private-key "$SSH_KEY" \
+                    -e "image_name=${DOCKER_IMAGE}:${IMAGE_TAG}" \
+                    -e "ansible_user=${SSH_USER}"
+            '''
         }
+    }
+}
+
     }
 
     post {
